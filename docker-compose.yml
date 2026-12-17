@@ -2,7 +2,10 @@ version : "3.6"
 
 services :
   license-mapping-app:
-    image: emartps/license-mapping-api:main
+    # Follows the latest release by default. To pin or roll back, set
+    # LICENSES_MAPPING_VERSION (e.g. v0.1.1) in the environment or in .env.
+    image: ghcr.io/inab/licenses-mapping:${LICENSES_MAPPING_VERSION:-latest}
+    pull_policy: always
     container_name: license-mapping-app
     volumes:
       - /home/user/.ssh/:/root/.ssh/

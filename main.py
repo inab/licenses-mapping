@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Query, Path
 from fastapi.middleware.cors import CORSMiddleware
-from utils import connect_db, License
+from utils import connect_db, get_version, License
 from pydantic import BaseModel, Field
 from typing import Union
 from typing_extensions import Annotated
@@ -16,7 +16,7 @@ load_dotenv()
 app = FastAPI(
     title="License Mapping API",
     description="This API allows to map license strings to a SPDX licenses and get licenses information",
-    version="0.1.0",
+    version=get_version(),
     contact={
         "name": "Eva Martin",
         "email": "eva.martin@bsc.es",

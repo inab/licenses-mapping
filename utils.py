@@ -2,6 +2,33 @@ from pydantic import BaseModel, AnyUrl
 from typing import List
 from pymongo import MongoClient
 import os
+import re
+
+
+PYPROJECT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pyproject.toml')
+
+
+def get_version(path=PYPROJECT_PATH):
+    '''
+    Returns the project version declared in pyproject.toml (the single source of truth).
+    '''
+    try:
+        import tomllib  # Python >= 3.11
+        with open(path, 'rb') as f:
+            return tomllib.load(f)['project']['version']
+    except ImportError:
+        # Older Pythons: read the `version` key of the [project] table
+        section = None
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith('['):
+                    section = line
+                elif section == '[project]':
+                    match = re.match(r'version\s*=\s*["\']([^"\']+)["\']', line)
+                    if match:
+                        return match.group(1)
+        raise ValueError(f'No [project] version found in {path}')
 
 
 def connect_db():

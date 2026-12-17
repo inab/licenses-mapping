@@ -8,7 +8,7 @@ A tool to map strings to SPDX licenses names or IDs.
 
 📄 [API Documentation](https://observatory.openebench.bsc.es/licenses-mapping/docs) 
 
-🐳 [Docker image](https://hub.docker.com/repository/docker/emartps/license-mapping-api/general)
+🐳 [Docker image](https://github.com/inab/licenses-mapping/pkgs/container/licenses-mapping)
 
 ## Licenses Data
 SPDX licenses metadata and synonyms are stored in the files of the `licenses` directory. The database is generated and updated from these files. The update is triggered by commmits being pushed to `main` branch. 
@@ -46,3 +46,24 @@ Start the server with:
 ```python
 python3 -m uvicorn main:app --reload
 ``` 
+
+## Releasing a new version
+
+The version is defined only in `pyproject.toml` (the API reads it from there) and follows [Semantic Versioning](https://semver.org/).
+
+1. Update `version` in `pyproject.toml` (e.g. `0.1.1`) and merge the change into `main`.
+
+2. Tag that commit with the same version, prefixed with `v`, and push the tag:
+
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+
+   Alternatively, publish a GitHub release with a new `v0.1.1` tag.
+
+3. The [CI/CD workflow](.github/workflows/docker-image.yml) checks that the tag matches the version in `pyproject.toml`, then builds and pushes the Docker image as `ghcr.io/inab/licenses-mapping:v0.1.1` and `:latest`. If they don't match, nothing is published.
+
+4. To deploy it, update the `licenses-mapping` image tag in the deployment's `docker-compose.yml` and run `docker compose up -d`.
+
+Changes to the files in `licenses` don't need a release: they reach the database through the webhook described above.
