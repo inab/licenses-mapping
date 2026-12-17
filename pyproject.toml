@@ -1,0 +1,17 @@
+[project]
+name = "licenses-mapping"
+# Single source of truth for the release version: the API reports it
+# (see get_version in utils.py) and releases are tagged as v<version>.
+version = "0.1.0"
+description = "API to map license strings to SPDX license names or IDs."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "Eva Martín del Pico" },
+]
+keywords = ["Software Observatory", "OpenEBench", "SPDX", "licenses", "mapping"]
+# Dependencies are installed from requirements.txt (generated from Pipfile).
+
+[project.urls]
+Repository = "https://github.com/inab/licenses-mapping"
+Documentation = "https://observatory.openebench.bsc.es/licenses-mapping/docs"
