@@ -1,7 +1,8 @@
 [project]
 name = "licenses-mapping"
 # Single source of truth for the release version: the API reports it
-# (see get_version in utils.py) and releases are tagged as v<version>.
+# (see get_version in utils.py), and CI builds the Docker image only for a
+# tag v<version> that matches it.
 version = "0.1.0"
 description = "API to map license strings to SPDX license names or IDs."
 readme = "README.md"
