@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from git import Repo
 import json
 import os
+import re
 import urllib.parse
 
 # Load environment variables
@@ -86,11 +87,38 @@ def map_license_string(
     '''
     # Connect to the database
     collection = connect_db()
-    # Get the license
-    decoded_q = urllib.parse.unquote(q)
-    license = collection.find_one({ "$or": [ { "licenseId": decoded_q }, { "synonyms": decoded_q } ] }, {"_id": 0, "reference": 1, "licenseId":1, "name":1, "isOsiApproved": 1, "isDeprecatedLicenseId":1, "seeAlso":1 } )
+    projection = {"_id": 0, "reference": 1, "licenseId": 1, "name": 1,
+                  "isOsiApproved": 1, "isDeprecatedLicenseId": 1, "seeAlso": 1}
 
-    return license
+    text = urllib.parse.unquote(q).strip()
+    # An existing synonym may itself contain a comma or the word "or".
+    exact = collection.find_one(
+        {"$or": [{"licenseId": text}, {"synonyms": text}]}, projection
+    )
+    if exact is not None:
+        return exact
+
+    parts = re.split(r"\s+(AND|OR)\s+", text, flags=re.IGNORECASE)
+    if len(parts) == 1:
+        parts = re.split(r"\s*([,;|])\s*", text)
+    if len(parts) == 1 or not all(parts[::2]):
+        return None
+
+    names = parts[::2]
+    matches = collection.find(
+        {"$or": [{"licenseId": {"$in": names}}, {"synonyms": {"$in": names}}]},
+        {**projection, "synonyms": 1}
+    )
+    resolved = {}
+    for match in matches:
+        synonyms = match.pop("synonyms", [])
+        resolved[match["licenseId"]] = match
+        for synonym in synonyms:
+            resolved.setdefault(synonym, match)
+    if not all(name in resolved for name in names):
+        return None
+    return {"licenses": [resolved[name] for name in names],
+            "operators": [op.upper() for op in parts[1::2]]}
 
 
 # UPDATE licenses in database from files
