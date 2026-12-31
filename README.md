@@ -10,6 +10,17 @@ A tool to map strings to SPDX licenses names or IDs.
 
 🐳 [Docker image](https://github.com/inab/licenses-mapping/pkgs/container/licenses-mapping)
 
+## Mapping more than one license
+
+`POST /map` first looks up the complete `q` value, including known synonyms.
+Single matches keep the existing response shape. For a flat expression such
+as `MIT OR Apache-2.0`, the response contains the matching license objects
+in order in `licenses` and the separators in `operators` (here, `["OR"]`).
+
+Use `AND` or `OR` between names. For plain lists, commas, semicolons and
+vertical bars are returned as written without assigning them a logical
+meaning. If any name is unknown, the endpoint returns `null`.
+
 ## Licenses Data
 SPDX licenses metadata and synonyms are stored in the files of the `licenses` directory. The database is generated and updated from these files. The update is triggered by commmits being pushed to `main` branch. 
 
